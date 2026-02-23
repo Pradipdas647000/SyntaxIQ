@@ -6,37 +6,13 @@ import type { Language, SubmissionResult } from "@/lib/types";
 
 const JUDGE0_API_URL = "https://judge0-ce.p.rapidapi.com";
 
-async function getSubmissionResult(
-  token: string
-): Promise<SubmissionResult | null> {
-  const response = await fetch(
-    `${JUDGE0_API_URL}/submissions/${token}?base64_encoded=true&fields=*`,
-    {
-      method: "GET",
-      headers: {
-        "X-RapidAPI-Key": process.env.JUDGE0_API_KEY!,
-        "X-RapidAPI-Host": "judge0-ce.p.rapidapi.com",
-      },
-    }
-  );
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    console.error("Failed to get submission result:", errorText);
-    return null;
-  }
-
-  const result: SubmissionResult = await response.json();
-  return result;
-}
-
 export async function executeCode(
   sourceCode: string,
   language: Language
 ): Promise<SubmissionResult> {
   try {
     const response = await fetch(
-      `${JUDGE0_API_URL}/submissions?base64_encoded=true&fields=*`,
+      `${JUDGE0_API_URL}/submissions?base64_encoded=true&fields=*&wait=true`,
       {
         method: "POST",
         headers: {
@@ -58,27 +34,8 @@ export async function executeCode(
       );
     }
 
-    const submission = await response.json();
-    const { token } = submission;
-
-    let result: SubmissionResult | null = null;
-    let attempts = 0;
-    const maxAttempts = 15;
-
-    while (attempts < maxAttempts) {
-      result = await getSubmissionResult(token);
-      if (result && result.status.id > 2) {
-        // Status > 2 means finished (Accepted, Wrong Answer, etc.)
-        break;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      attempts++;
-    }
-
-    if (!result || result.status.id <= 2) {
-      throw new Error("Code execution timed out.");
-    }
-
+    const result: SubmissionResult = await response.json();
+    
     // Decode base64 outputs
     const decode = (str: string | null) =>
       str ? Buffer.from(str, "base64").toString("utf-8") : null;

@@ -38,19 +38,20 @@ Programming Language: {{{programmingLanguage}}}
 
 Source Code:
 
-` + '```' + `{{{programmingLanguage}}}
+\`\`\`{{{programmingLanguage}}}
 {{{sourceCode}}}
-` + '```' + `
+\`\`\`
 
-Please provide the generated unit test code as a JSON object with a single field, ` + '`unitTestCode`' + `, which contains the unit tests as a string.
+Please provide the generated unit test code as a JSON object with a single field, \`unitTestCode\`, which contains the unit tests as a string.
 
 Example for Python:
 
-` + '```json
-' + `{
-  "unitTestCode": "import unittest\n\nclass TestMyFunction(unittest.TestCase):\n    def test_basic_case(self):\n        self.assertEqual(my_function(1, 2), 3)\n\nif __name__ == '__main__':\n    unittest.main()"
+\`\`\`json
+{
+  "unitTestCode": "import unittest\\n\\nclass TestMyFunction(unittest.TestCase):\\n    def test_basic_case(self):\\n        self.assertEqual(my_function(1, 2), 3)\\n\\nif __name__ == '__main__':\\n    unittest.main()"
 }
-` + '```'
+\`\`\`
+`,
 });
 
 const generateUnitTestsFlow = ai.defineFlow(

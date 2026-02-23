@@ -46,11 +46,11 @@ Please provide the generated unit test code as a JSON object with a single field
 
 Example for Python:
 
-\\\`\\\`\\\`json
+\`\`\`json
 {
   "unitTestCode": "import unittest\\n\\nclass TestMyFunction(unittest.TestCase):\\n    def test_basic_case(self):\\n        self.assertEqual(my_function(1, 2), 3)\\n\\nif __name__ == '__main__':\\n    unittest.main()"
 }
-\\\`\\\`\\\`
+\`\`\`
 `,
 });
 

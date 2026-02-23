@@ -28,10 +28,19 @@ export async function executeCode(
     );
 
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(
-        errorData.error || `API error: ${response.statusText}`
-      );
+      // Attempt to parse error response from Judge0, otherwise use status text
+      let errorMessage = `API error: ${response.statusText}`;
+      try {
+        const errorData = await response.json();
+        if (errorData.error) {
+           errorMessage = errorData.error;
+        } else if (errorData.message) {
+           errorMessage = errorData.message;
+        }
+      } catch (e) {
+        // Ignore if response is not JSON
+      }
+      throw new Error(errorMessage);
     }
 
     const result: SubmissionResult = await response.json();

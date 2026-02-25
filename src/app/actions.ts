@@ -36,6 +36,8 @@ export async function executeCode(
            errorMessage = errorData.error;
         } else if (errorData.message) {
            errorMessage = errorData.message;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
         }
       } catch (e) {
         // Ignore if response is not JSON

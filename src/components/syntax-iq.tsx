@@ -1,10 +1,11 @@
 
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { Code2, Loader2, Play, Sparkles } from "lucide-react";
 import { executeCode, generateTests } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import Editor from "@monaco-editor/react";
 import {
   Card,
   CardContent,
@@ -21,7 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { LANGUAGES, SAMPLES } from "@/lib/constants";
 import type { Language, SubmissionResult } from "@/lib/types";
@@ -40,9 +40,6 @@ export default function SyntaxIQ() {
   const { toast } = useToast();
 
   const isLoading = isExecuting || isGenerating;
-
-  const lineCounterRef = useRef<HTMLTextAreaElement>(null);
-  const codeTextAreaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -83,10 +80,10 @@ export default function SyntaxIQ() {
     setUnitTests("");
     startCodeTransition(async () => {
       const result = await executeCode(code, language);
-      if (result.status.id === -1) {
+      if (result.status.id === -1 || result.status.id > 3) {
         toast({
           title: "Execution Error",
-          description: result.stderr || "An unknown error occurred.",
+          description: result.stderr || result.compile_output || "An unknown error occurred.",
           variant: "destructive",
         });
       }
@@ -130,8 +127,6 @@ export default function SyntaxIQ() {
       </Card>
     );
   };
-
-  const lineNumbers = code.split("\n").map((_, i) => i + 1).join("\n");
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -184,27 +179,19 @@ export default function SyntaxIQ() {
           </CardHeader>
           <CardContent className="flex-grow flex flex-col">
             <div className="flex-grow flex border rounded-md overflow-hidden" style={{minHeight: "60vh"}}>
-              <textarea
-                ref={lineCounterRef}
-                value={lineNumbers}
-                readOnly
-                className="w-16 text-right p-3 pt-2 font-code text-base bg-card text-muted-foreground resize-none border-r focus:outline-none select-none"
-                style={{ lineHeight: '1.5rem' }}
-                onFocus={(e) => e.target.blur()}
-              />
-              <Textarea
-                ref={codeTextAreaRef}
+              <Editor
+                height="100%"
+                language={language.value}
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
-                onScroll={() => {
-                    if (lineCounterRef.current && codeTextAreaRef.current) {
-                        lineCounterRef.current.scrollTop = codeTextAreaRef.current.scrollTop;
-                    }
+                onChange={(value) => setCode(value || "")}
+                theme="vs-dark"
+                options={{
+                  fontFamily: '"Source Code Pro", monospace',
+                  fontSize: 14,
+                  minimap: { enabled: false },
+                  scrollBeyondLastLine: false,
+                  wordWrap: "on",
                 }}
-                spellCheck="false"
-                placeholder="Enter your code here..."
-                className="!h-full flex-grow w-full font-code text-base resize-none bg-card border-0 rounded-none focus-visible:ring-0 p-3 pt-2"
-                style={{ lineHeight: '1.5rem' }}
               />
             </div>
           </CardContent>

@@ -6,13 +6,15 @@ import type { Language, SubmissionResult } from "@/lib/types";
 
 const JUDGE0_API_URL = "https://judge0-ce.p.rapidapi.com";
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function executeCode(
   sourceCode: string,
   language: Language
 ): Promise<SubmissionResult> {
   try {
-    const response = await fetch(
-      `${JUDGE0_API_URL}/submissions?base64_encoded=true&fields=*&wait=true`,
+    const submissionResponse = await fetch(
+      `${JUDGE0_API_URL}/submissions?base64_encoded=true&fields=token`,
       {
         method: "POST",
         headers: {
@@ -24,14 +26,14 @@ export async function executeCode(
           language_id: language.id,
           source_code: Buffer.from(sourceCode).toString("base64"),
         }),
+        cache: 'no-store',
       }
     );
 
-    if (!response.ok) {
-      // Attempt to parse error response from Judge0, otherwise use status text
-      let errorMessage = `API error: ${response.statusText}`;
+    if (!submissionResponse.ok) {
+      let errorMessage = `API error: ${submissionResponse.statusText}`;
       try {
-        const errorData = await response.json();
+        const errorData = await submissionResponse.json();
         if (errorData.error) {
            errorMessage = errorData.error;
         } else if (errorData.message) {
@@ -44,9 +46,44 @@ export async function executeCode(
       }
       throw new Error(errorMessage);
     }
-
-    const result: SubmissionResult = await response.json();
     
+    const { token } = await submissionResponse.json();
+    if (!token) {
+        throw new Error("Submission failed, no token received.");
+    }
+
+    let result: SubmissionResult;
+    while (true) {
+        await sleep(1000); // Wait 1 second before polling
+        const resultResponse = await fetch(
+            `${JUDGE0_API_URL}/submissions/${token}?base64_encoded=true&fields=*`,
+            {
+                headers: {
+                    "X-RapidAPI-Key": process.env.JUDGE0_API_KEY!,
+                    "X-RapidAPI-Host": "judge0-ce.p.rapidapi.com",
+                },
+                cache: 'no-store',
+            }
+        );
+
+        if (!resultResponse.ok) {
+            let errorMessage = `API error: ${resultResponse.statusText}`;
+            try {
+              const errorData = await resultResponse.json();
+              errorMessage = errorData.error || errorData.message || JSON.stringify(errorData);
+            } catch (e) {
+              // Ignore
+            }
+            throw new Error(errorMessage);
+        }
+        
+        result = await resultResponse.json();
+        // Status IDs 1 (In Queue) and 2 (Processing) mean we need to wait
+        if (result.status.id > 2) {
+            break;
+        }
+    }
+
     // Decode base64 outputs
     const decode = (str: string | null) =>
       str ? Buffer.from(str, "base64").toString("utf-8") : null;

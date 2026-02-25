@@ -18,3 +18,15 @@ export type Language = {
   label: string;
   value: string;
 };
+
+export interface AIFixInput {
+  sourceCode: string;
+  errorMessage: string;
+  language: string;
+}
+
+export interface AIFixOutput {
+  fixed_code: string;
+  error_explanation: string;
+  improvement_suggestion: string;
+}

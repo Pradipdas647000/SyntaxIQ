@@ -2,7 +2,9 @@
 "use server";
 
 import { generateUnitTests } from "@/ai/flows/generate-unit-tests";
-import type { Language, SubmissionResult } from "@/lib/types";
+import { fixCode } from "@/ai/flows/fix-code";
+import type { Language, SubmissionResult, AIFixInput, AIFixOutput } from "@/lib/types";
+
 
 const JUDGE0_API_URL = "https://judge0-ce.p.rapidapi.com";
 
@@ -140,5 +142,19 @@ export async function generateTests(
     const errorMessage =
       error instanceof Error ? error.message : "An unknown error occurred.";
     return { error: `Failed to generate unit tests: ${errorMessage}` };
+  }
+}
+
+export async function fixCodeWithAI(
+  input: AIFixInput
+): Promise<{ fix: AIFixOutput } | { error: string }> {
+  try {
+    const result = await fixCode(input);
+    return { fix: result };
+  } catch (error) {
+    console.error("Error fixing code with AI:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown AI error occurred.";
+    return { error: `Failed to get AI fix: ${errorMessage}` };
   }
 }

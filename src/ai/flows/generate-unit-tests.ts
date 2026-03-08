@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const GenerateUnitTestsInputSchema = z.object({
   sourceCode: z.string().describe('The source code for which to generate unit tests.'),
-  programmingLanguage: z.enum(['Python', 'C++', 'Java']).describe('The programming language of the source code.'),
+  programmingLanguage: z.enum(['Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'Go', 'Rust', 'Ruby', 'PHP', 'C#', 'Swift']).describe('The programming language of the source code.'),
 });
 export type GenerateUnitTestsInput = z.infer<typeof GenerateUnitTestsInputSchema>;
 

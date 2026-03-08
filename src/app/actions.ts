@@ -1,4 +1,3 @@
-
 "use server";
 
 import { generateUnitTests } from "@/ai/flows/generate-unit-tests";
@@ -119,14 +118,21 @@ export async function generateTests(
   language: Language
 ): Promise<{ unitTestCode: string } | { error: string }> {
   try {
-    const aiLanguageMap = {
+    const aiLanguageMap: Record<string, string> = {
       python: "Python",
       cpp: "C++",
       java: "Java",
+      javascript: "JavaScript",
+      typescript: "TypeScript",
+      go: "Go",
+      rust: "Rust",
+      ruby: "Ruby",
+      php: "PHP",
+      csharp: "C#",
+      swift: "Swift",
     };
 
-    const mappedLanguage =
-      aiLanguageMap[language.value as keyof typeof aiLanguageMap];
+    const mappedLanguage = aiLanguageMap[language.value];
 
     if (!mappedLanguage) {
       throw new Error(`Unsupported language for AI test generation: ${language.label}`);
@@ -134,7 +140,7 @@ export async function generateTests(
 
     const result = await generateUnitTests({
       sourceCode,
-      programmingLanguage: mappedLanguage,
+      programmingLanguage: mappedLanguage as any,
     });
     return result;
   } catch (error) {
